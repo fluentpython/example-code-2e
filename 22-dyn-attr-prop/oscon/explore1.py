@@ -52,6 +52,8 @@ class FrozenJSON:
        using attribute notation
     """
 
+    # Read from mapping and write to a separate dict: renaming keys in the
+    # same dict while iterating over its items can raise RuntimeError.
 # tag::EXPLORE1[]
     def __init__(self, mapping):
         self.__data = {}
