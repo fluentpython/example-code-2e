@@ -2,12 +2,16 @@
 Experiment with ``ThreadPoolExecutor.map``
 """
 # tag::EXECUTOR_MAP[]
+from threading import Lock
 from time import sleep, strftime
 from concurrent import futures
 
+_display_lock = Lock()
+
 def display(*args):  # <1>
-    print(strftime('[%H:%M:%S]'), end=' ')
-    print(*args)
+    with _display_lock:
+        print(strftime('[%H:%M:%S]'), end=' ')
+        print(*args)
 
 def loiter(n):  # <2>
     msg = '{}loiter({}): doing nothing for {}s...'
