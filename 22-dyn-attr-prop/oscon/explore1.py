@@ -41,6 +41,26 @@ Handle keywords by appending a `_`.
 
 # end::EXPLORE1_DEMO[]
 
+There is a cost to letting KeyError escape from __getattr__. For example,
+hasattr only treats AttributeError as a missing attribute:
+
+    >>> hasattr(grad, 'flavor')
+    Traceback (most recent call last):
+      ...
+    KeyError: 'flavor'
+
+A different problem arises with copy.copy(grad). During reconstruction,
+copy can look up __setstate__ on a new instance before it has __data.
+Trying to read self.__data in __getattr__ then calls __getattr__ again,
+eventually raising RecursionError. To make another façade over the same
+values, pass the items through the constructor:
+
+    >>> other = FrozenJSON(dict(grad.items()))
+    >>> other is grad
+    False
+    >>> other.name, other.class_
+    ('Jim Bo', 1982)
+
 """
 
 from collections import abc
