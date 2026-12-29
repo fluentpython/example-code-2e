@@ -18,9 +18,18 @@ At the `>>>` prompt, type these commands::
 
 Note the result.
 
-Next::
+Compare these two ways of probing the same names::
 
     >>> names = 'python.org rust-lang.org golang.org n05uch1an9.org'.split()
+    >>> sequential = [await probe(name) for name in names]
+    >>> concurrent = await asyncio.gather(*(probe(name) for name in names))
+
+Both lists follow the order of ``names``. The comprehension waits for each
+probe before starting the next one. Passing the coroutines to ``gather``
+schedules them together, so the lookups can overlap.
+
+To see results as the probes finish, use ``multi_probe``::
+
     >>> async for result in multi_probe(names):
     ...     print(*result, sep='\t')
 
